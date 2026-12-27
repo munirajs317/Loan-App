@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loan எவ்வளவு கிடைக்கலாம்?</title>
+<meta name="claude:search" content="Tamil, English and Hindi loan eligibility calculator with a chance level and safer-borrowing tips. Enter salary, existing EMI, age and job type to see a rough loan amount. No Aadhaar, PAN or CIBIL check.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f6;--card:#fff;--ink:#12302e;--mut:#4d6664;--line:#c5d6d3;--acc:#f2b134;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b1a;--card:#172928;--ink:#e6f1ef;--mut:#a3bcb9;--line:#31504d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b1a;--card:#172928;--ink:#e6f1ef;--mut:#a3bcb9;--line:#31504d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans Tamil',sans-serif}
+main{max-width:460px;margin:auto;padding:20px 16px}
+h1{font-size:1.5rem;line-height:1.35;margin:0}
+p{color:var(--mut);margin:6px 0 16px}
+label{display:block;font-weight:600;margin-top:12px}
+input,select{width:100%;padding:11px;margin-top:4px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{width:100%;margin-top:18px;padding:13px;font:700 1.05rem 'Noto Sans Tamil',sans-serif;background:var(--acc);color:#12302e;border:0;border-radius:8px}
+#out{margin-top:18px;background:var(--card);border-left:6px solid var(--acc);padding:14px 16px}
+#out strong{display:block;font-size:2rem;line-height:1.3}
+.lang{display:flex;gap:8px;margin-bottom:14px}.lang button{margin:0;padding:6px;font-size:.95rem;background:var(--card);color:var(--ink);border:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+meter{width:100%;height:18px}
+</style>
+</head>
+<body>
+<main>
+<div class="lang"><button data-l="ta">தமிழ்</button><button data-l="en">English</button><button data-l="hi">हिन्दी</button></div>
+<h1 data-t="h"></h1><p data-t="sub"></p>
+<label><span data-t="sal"></span><input id="sal" type="number" inputmode="numeric" placeholder="20000"></label>
+<label><span data-t="emi"></span><input id="emi" type="number" inputmode="numeric" value="0"></label>
+<label><span data-t="cnt"></span><input id="cnt" type="number" inputmode="numeric" value="0"></label>
+<label><span data-t="want"></span><input id="want" type="number" inputmode="numeric"></label>
+<label><span data-t="age"></span><input id="age" type="number" inputmode="numeric" placeholder="28"></label>
+<label><span data-t="job"></span><select id="job"><option value="0.45" data-t="j1"></option><option value="0.4" data-t="j2"></option><option value="0.35" data-t="j3"></option></select></label>
+<label><span data-t="yrs"></span><select id="yrs"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label><span data-t="rate"></span><input id="rate" type="number" inputmode="decimal" value="18"></label>
+<button id="go" data-t="go"></button>
+<div id="out" aria-live="polite" hidden></div>
+<h2 data-t="th" style="font-size:1.15rem;margin:22px 0 8px"></h2>
+<table style="width:100%;border-collapse:collapse;background:var(--card)"><tbody id="tb"></tbody></table>
+<p data-t="note" style="margin-top:18px;font-size:.85rem"></p>
+</main>
+<script>
+const T={
+ta:{h:'உங்களுக்கு loan எவ்வளவு கிடைக்கலாம்?',sub:'Aadhaar, PAN வேண்டாம். CIBIL check செய்யாது.',sal:'மாத வருமானம் (₹)',emi:'இப்போது கட்டும் மொத்த EMI (₹)',cnt:'இப்போது எத்தனை loan உள்ளது?',want:'உங்களுக்குத் தேவையான தொகை (₹, விருப்பம்)',age:'வயது',job:'வேலை',j1:'மாதச் சம்பள வேலை',j2:'சொந்தத் தொழில்',j3:'Delivery / gig வேலை',yrs:'எத்தனை வருடத்தில் கட்டுவீர்கள்?',rate:'வருட வட்டி (%)',go:'தொகையைக் காட்டு',note:'இது தோராயமான கணக்கு மட்டுமே, loan offer அல்ல. இறுதி முடிவு lender-உடையது. நீங்கள் type செய்யும் விவரங்கள் சேமிக்கப்படாது.',bad:'விவரங்களைச் சரியாக நிரப்புங்கள்.',agex:'இந்தக் கணக்கு 21 முதல் 59 வயது வரை மட்டும்.',full:'இப்போது புதிய loan எடுக்காமல் இருப்பது நல்லது. முதலில் இருக்கும் EMI-ஐக் குறைக்கலாம்.',about:'தோராயமாக',ch:'வாய்ப்பு',hi:'அதிகம்',mid:'நடுத்தரம்',lo:'குறைவு',m:'மாத EMI',tot:'மொத்தம் கட்டுவது',int:'அதில் வட்டி',over:'நீங்கள் கேட்கும் தொகை இந்தக் கணக்கை விட அதிகம். தொகையைக் குறைத்துப் பாருங்கள்.',tip:'பல loan-கள் ஏற்கனவே உள்ளன. அவசரம் என்றால் குறைந்த தொகை மட்டும் எடுங்கள்.',need:'உங்கள் தேவைக்கு மாத EMI'},
+en:{h:'How much loan could you get?',sub:'No Aadhaar or PAN. No CIBIL check.',sal:'Monthly income (₹)',emi:'Total EMI you pay now (₹)',cnt:'How many loans do you have now?',want:'Amount you need (₹, optional)',age:'Age',job:'Work',j1:'Salaried job',j2:'Own business',j3:'Delivery / gig work',yrs:'Years to repay',rate:'Yearly interest (%)',go:'Show amount',note:'This is only a rough estimate, not a loan offer. The lender makes the final decision. Your details are not saved.',bad:'Please fill the details correctly.',agex:'This calculator covers ages 21 to 59.',full:'It is better not to take a new loan now. Try to reduce your current EMI first.',about:'Roughly',ch:'Chance',hi:'High',mid:'Medium',lo:'Low',m:'Monthly EMI',tot:'Total you repay',int:'Interest in that',over:'You need more than this estimate. Try a smaller amount.',tip:'You already have several loans. If it is urgent, borrow only the smallest amount.',need:'Monthly EMI for your amount'},
+hi:{h:'आपको कितना loan मिल सकता है?',sub:'Aadhaar, PAN नहीं चाहिए। CIBIL check नहीं होता।',sal:'महीने की कमाई (₹)',emi:'अभी चल रही कुल EMI (₹)',cnt:'अभी कितने loan चल रहे हैं?',want:'आपको कितनी रकम चाहिए (₹, वैकल्पिक)',age:'उम्र',job:'काम',j1:'नौकरी (सैलरी)',j2:'अपना काम',j3:'Delivery / gig काम',yrs:'कितने साल में चुकाएँगे?',rate:'सालाना ब्याज (%)',go:'रकम दिखाएँ',note:'यह सिर्फ़ अंदाज़ा है, loan offer नहीं। आख़िरी फ़ैसला lender का होता है। आपकी जानकारी save नहीं होती।',bad:'जानकारी सही भरें।',agex:'यह calculator 21 से 59 साल की उम्र के लिए है।',full:'अभी नया loan न लेना बेहतर है। पहले मौजूदा EMI कम करें।',about:'लगभग',ch:'संभावना',hi:'ज़्यादा',mid:'मध्यम',lo:'कम',m:'महीने की EMI',tot:'कुल चुकाना',int:'उसमें ब्याज',over:'आपकी ज़रूरत इस अंदाज़े से ज़्यादा है। कम रकम आज़माएँ।',tip:'आपके पहले से कई loan हैं। ज़रूरी हो तो कम से कम रकम लें।',need:'आपकी रकम के लिए महीने की EMI'}};
+const $=id=>document.getElementById(id);
+const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+let L='ta';try{const v=localStorage.getItem('lang');if(T[v])L=v}catch(e){}
+function lang(l){L=l;document.documentElement.lang=l;try{localStorage.setItem('lang',l)}catch(e){}
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);
+document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+if(!$('out').hidden)calc()}
+function calc(){
+const t=T[L],sal=+$('sal').value,old=+$('emi').value,cnt=+$('cnt').value,want=+$('want').value,age=+$('age').value,rate=+$('rate').value;
+const show=h=>{$('out').hidden=false;$('out').innerHTML=h};
+if(!(sal>0&&age>0&&rate>0&&old>=0&&cnt>=0&&want>=0))return show(t.bad);
+if(age<21||age>=60)return show(t.agex);
+const room=sal*+$('job').value-old;
+if(room<500||cnt>=3||share_(old,sal)>.4)return show(t.full);
+const r=rate/1200,n=Math.min(+$('yrs').value,60-age)*12,f=(1-Math.pow(1+r,-n))/r;
+const max=Math.floor(room*f/1000)*1000,loan=want&&want<max?want:max,m=loan/f,share=old/sal;
+let c=(cnt>=3||share>.3||want>max)?'lo':(cnt==2||share>.15)?'mid':'hi';
+show(t.about+'<strong>'+rs(max)+'</strong>'+t.ch+': <b>'+t[c]+'</b><br><meter min="0" max="3" value="'+{lo:1,mid:2,hi:3}[c]+'"></meter><br>'+(want&&want<max?t.need+' ('+rs(want)+')':t.m)+': '+rs(m)+' × '+n+'<br>'+t.tot+': '+rs(m*n)+'<br>'+t.int+': '+rs(m*n-loan)+(want>max?'<p>'+t.over+'</p>':'')+(cnt>=3?'<p>'+t.tip+'</p>':''))}
+function share_(a,b){return a/b}
+const R={ta:['எப்போது கவனம் தேவை?',['0–1 loan, EMI 30% வரை','கவனமாக எடுக்கலாம்'],['2 loan, அல்லது EMI 30–40%','அவசியம் என்றால் மட்டும்'],['3+ loan, அல்லது EMI 40%-க்கு மேல்','புதிய loan வேண்டாம், இருப்பதை முடியுங்கள்']],
+en:['When should you be careful?',['0–1 loan, EMI up to 30%','You may borrow, carefully'],['2 loans, or EMI 30–40%','Only if really needed'],['3+ loans, or EMI above 40%','No new loan. Finish the current ones']],
+hi:['कब सावधान रहें?',['0–1 loan, EMI 30% तक','सोच-समझकर ले सकते हैं'],['2 loan, या EMI 30–40%','बहुत ज़रूरी हो तभी'],['3+ loan, या EMI 40% से ज़्यादा','नया loan न लें, पुराने चुकाएँ']]};
+for(const k in R)T[k].th=R[k][0];
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lang(b.dataset.l);rows()});
+function rows(){$('tb').innerHTML=R[L].slice(1).map(r=>'<tr>'+r.map(c=>'<td style="border:1px solid var(--line);padding:8px">'+c+'</td>').join('')+'</tr>').join('')}
+rows();
+$('go').onclick=calc;lang(L);
+</script>
+</body>
+</html>
